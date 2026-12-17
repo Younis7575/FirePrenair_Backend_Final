@@ -247,6 +247,29 @@ class LogoutUserAPIView(APIView):
             'message': 'You have successfully logged out.'
         }, status=status.HTTP_200_OK)
 
+class DeleteAccountAPIView(APIView):
+    """Permanently deletes the signed-in user's account and the data tied to
+    it (App Store guideline 5.1.1(v)). Accepts POST or DELETE."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        user = request.user
+        if user.is_superuser or user.is_staff:
+            return Response({'error': 'Staff accounts cannot be deleted from the app.'},
+                            status=status.HTTP_403_FORBIDDEN)
+        try:
+            from rest_framework.authtoken.models import Token
+            Token.objects.filter(user=user).delete()
+        except Exception:
+            pass
+        logout(request)
+        user.delete()
+        return Response({'message': 'Your account has been deleted.'}, status=status.HTTP_200_OK)
+
+    def delete(self, request, *args, **kwargs):
+        return self.post(request, *args, **kwargs)
+
+
 def _as_bool(value, default=False):
     """Registration flags arrive as JSON booleans from the app and as the
     strings 'true'/'on' from the web form. Accept either."""

@@ -3,7 +3,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 
 from .profiles_views import (LoginUserAPIView,RegisterUserAPIView,VerifyEmailAPIView,LogoutUserAPIView,
     CreateCheckoutSessionAPIView,StripeWebhookAPIView,StripeBillingPortalAPIView,UpdateLanguageAPIView,
-    GoogleLoginAPIView,AppleLoginAPIView
+    GoogleLoginAPIView,AppleLoginAPIView,DeleteAccountAPIView
     )
 from .commu_prenair_views import *
 from .home_views import *
@@ -131,6 +131,7 @@ urlpatterns = [
     path('my_accounts/register/', RegisterUserAPIView.as_view(), name='register_api'),
     path('my_accounts/verify-email/', VerifyEmailAPIView.as_view(), name='verify_email_api'),
     path('my_accounts/logout/', LogoutUserAPIView.as_view(), name='logout_api'),
+    path('my_accounts/delete-account/', DeleteAccountAPIView.as_view(), name='delete_account_api'),
 
     path('my_accounts/checkout/<int:plan_id>/', CreateCheckoutSessionAPIView.as_view(), name='create_checkout_session_api'),
     path('my_accounts/webhook/', StripeWebhookAPIView.as_view(), name='stripe_webhook_plan_api'),

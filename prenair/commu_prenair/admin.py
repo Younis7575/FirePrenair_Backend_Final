@@ -14,3 +14,17 @@ admin.site.register(Connection)
 admin.site.register(Message)
 admin.site.register(PrivateChat)
 admin.site.register(Groupcategory)
+
+
+@admin.register(PostReport)
+class PostReportAdmin(admin.ModelAdmin):
+    list_display = ('post', 'reporter', 'reason', 'resolved', 'created_at')
+    list_filter = ('resolved',)
+    actions = ['delete_reported_posts']
+
+    @admin.action(description='Delete the reported posts')
+    def delete_reported_posts(self, request, queryset):
+        Post.objects.filter(id__in=queryset.values_list('post_id', flat=True)).delete()
+
+
+admin.site.register(UserBlock)

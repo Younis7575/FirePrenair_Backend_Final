@@ -255,3 +255,31 @@ class Message(models.Model):
     
     def file_name(self):
         return self.file.name.split('/')[-1]
+
+class PostReport(models.Model):
+    """A user flagging a post as objectionable (App Store guideline 1.2)."""
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='reports')
+    reporter = models.ForeignKey(User, on_delete=models.CASCADE, related_name='post_reports')
+    reason = models.CharField(max_length=255, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    resolved = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ('-created_at',)
+        unique_together = ('post', 'reporter')
+
+    def __str__(self):
+        return f"{self.reporter} reported {self.post}"
+
+
+class UserBlock(models.Model):
+    """A user hiding another user's content from their own feed."""
+    blocker = models.ForeignKey(User, on_delete=models.CASCADE, related_name='blocking')
+    blocked = models.ForeignKey(User, on_delete=models.CASCADE, related_name='blocked_by')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('blocker', 'blocked')
+
+    def __str__(self):
+        return f"{self.blocker} blocked {self.blocked}"

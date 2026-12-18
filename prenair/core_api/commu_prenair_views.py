@@ -162,6 +162,11 @@ def commu_prenair_home_api(request):
     try:
         # Fetch the posts and user contacts
         posts = Post.objects.filter(is_group_post=False).order_by('-created_at')
+        if request.user.is_authenticated:
+            # Hide what this user blocked or reported (App Store guideline 1.2).
+            posts = posts.exclude(
+                author__in=UserBlock.objects.filter(blocker=request.user).values('blocked')
+            ).exclude(reports__reporter=request.user)
         user_contacts = (
             request.user.get_all_chats() if request.user.is_authenticated else []
         )
@@ -1100,3 +1105,28 @@ def mark_all_messages_notifications_as_read_api(request):
         return Response({"message": "All message notifications marked as read."}, status=status.HTTP_200_OK)
     
     return Response({"message": "No unread message notifications found."}, status=status.HTTP_200_OK)
+
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def report_post_api(request, slug):
+    """Flag a post as objectionable. The post is hidden from the reporter at
+    once and listed in the admin for the team to act on."""
+    post = get_object_or_404(Post, slug=slug)
+    reason = str(request.data.get('reason', '') or '')[:255]
+    PostReport.objects.update_or_create(
+        post=post, reporter=request.user, defaults={'reason': reason}
+    )
+    return Response({'message': 'Thanks for reporting. Our team will review this post within 24 hours.'})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def block_user_api(request, slug):
+    """Block the author of a post: their content disappears from the blocker's feed."""
+    post = get_object_or_404(Post, slug=slug)
+    if post.author_id == request.user.id:
+        return Response({'error': 'You cannot block yourself.'}, status=status.HTTP_400_BAD_REQUEST)
+    UserBlock.objects.get_or_create(blocker=request.user, blocked=post.author)
+    return Response({'message': f'You blocked {post.author.username}. You will no longer see their posts.'})

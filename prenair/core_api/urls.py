@@ -43,6 +43,8 @@ urlpatterns = [
 
     path('commuprenair/post/<str:slug>/', post_detail_api, name='post_detail_api'),
     path('commuprenair/delete_post/<str:slug>/', delete_post_api, name='delete_post_api'),
+    path('commuprenair/report_post/<str:slug>/', report_post_api, name='report_post_api'),
+    path('commuprenair/block_author/<str:slug>/', block_user_api, name='block_user_api'),
     path('commuprenair/post/<str:post_slug>/add_comment/', add_comment_api, name='add_comment_api'),
     path('commuprenair/add-reply/<int:comment_id>/', add_reply_api, name='add_reply_api'),
     path('commuprenair/add-reply1<int:comment_id>/', add_reply1_api, name='add_reply1_api'),
